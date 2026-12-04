@@ -82,3 +82,17 @@ Draft-only speed reference: Qwen3-0.6B Q8_0, full GPU, 296 tok/s generation.
 - `-c 32768 -ncmoe 24`: `Failed to allocate pinned memory`, `ErrorOutOfDeviceMemory`
 - `-ub 2048/4096` with 14K-token prompt at 32K: HTTP 500 during prefill
 - ROCm build (b12977, Windows): `--list-devices` → `(none)`
+
+## lazy-mode comparison (mmap only, #28160)
+
+Same command, only `--lazy-mode` changed. mmap + `-ot per_layer_token_embd=CPU`,
+`-ncmoe 24`, `--moe-cache-mib 2048`, `-c 16384`, `-fa off`, `-b 2048 -ub 1024`:
+
+| `--lazy-mode` | prefill @4361 tok | prefill @5363 tok | decode |
+|---|---|---|---|
+| auto (default) | 291.8 tok/s | 538.7 tok/s | 17.4 tok/s |
+| off | 292.0 tok/s | 548.3 tok/s | 15.7 tok/s |
+
+Conclusion: on b12977 + gfx1101 the ~2x prefill regression from issue #28160 does not reproduce.
+For comparison, `-lm none` gives 743 tok/s @4361 and 981 tok/s @14K tokens (and 37.4 tok/s decode),
+so load mode matters far more than lazy-mode here.
