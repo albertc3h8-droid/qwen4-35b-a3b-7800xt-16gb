@@ -1,3 +1,5 @@
+**English** | [中文](README.zh.md)
+
 # Qwen4-35B-A3B on a 16 GB AMD GPU (Windows/Vulkan): 3x speedup from dropping `mmap`
 
 Practical benchmark notes for running **Qwen4-35B-A3B** (Unsloth UD-Q4_K_XL / UD-Q3_K_XL) on a **16 GB AMD Radeon RX 7800 XT** with **32 GB DDR5**, using **llama.cpp b12977 (Vulkan)** on Windows 11.
