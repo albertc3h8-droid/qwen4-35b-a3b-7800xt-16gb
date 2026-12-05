@@ -96,3 +96,39 @@ Same command, only `--lazy-mode` changed. mmap + `-ot per_layer_token_embd=CPU`,
 Conclusion: on b12977 + gfx1101 the ~2x prefill regression from issue #28160 does not reproduce.
 For comparison, `-lm none` gives 743 tok/s @4361 and 981 tok/s @14K tokens (and 37.4 tok/s decode),
 so load mode matters far more than lazy-mode here.
+
+## Context-length sweep (2026-12-05)
+
+Same machine, Q4_K_XL, `-lm none -ot per_layer_token_embd=CPU`, `-b 2048 -ub 1024`,
+`-fa off -t 6`, prompt filled to roughly half of each context, 128 generated tokens.
+
+| Configured ctx | `-ncmoe` | Prompt tokens | Prefill (tok/s) | Decode (tok/s) | Result |
+|---|---|---|---|---|---|
+| 16384 | 26 | 8238 | 855.2 | 29.54 | ok |
+| 32768 | 26 | 16463 | 1010.3 | 30.08 | ok |
+| 65536 | 26 | 14336 | 368.5 | — | OOM at prefill (`ErrorOutOfDeviceMemory`, 1.0 GiB buffer) |
+| 65536 | 28 | 14336 | 1204.5 | — | OOM at prefill (same 1.0 GiB buffer) |
+| 65536 | 30 | 32948 | 540.5 | 24.42 | ok |
+| 131072 | 30 | 12288 | 1068.2 | — | OOM at prefill (896 MiB buffer) |
+| 131072 | 32 | 26624 | 955–991 | — | OOM during decode (53 MiB buffer) |
+
+Takeaways: 32K is the comfortable setting; 64K needs `-ncmoe 30` and costs ~20% decode
+and ~45% prefill; 128K does not fit on a 16 GB card at any `-ncmoe` tried (the failure
+moves later but never disappears). Raw JSON: `bench/results/ctx_sweep.json`;
+reproduction script: `bench/bench_ctx_len.py`.
+
+## Fastest setting per context size (2026-12-05)
+
+Important: the smallest `-ncmoe` that merely *loads* is not the fastest. At that
+point expert weights spill into shared system memory and decode collapses to
+~11–22 tok/s. Each context size was therefore swept over a window of `-ncmoe`
+values, prompt filled to ~50% of the context, 128 tokens generated.
+
+| Context | Fastest `-ncmoe` | Decode (tok/s) | Prefill (tok/s) | Notes |
+|---|---|---|---|---|
+| 16384 | 24 | 34.7 | 1203 | 20→17.2, 22→20.3 (spilling), 27→32.4 |
+| 32768 | 25 | 32.6 | 860 | 24→21.0 (spilling), 26→32.1, 28→29.7 |
+| 65536 | 29 | 28.5 | 1065 | 28 OOM, 30→26.9, 31→25.3 |
+| 131072 | — | — | — | 30 OOM at 12K tokens, 32 OOM at 25K tokens |
+
+Raw JSON: `bench/results/ctx_speed_sweep.json`; script: `bench/bench_ctx_speed.py`.

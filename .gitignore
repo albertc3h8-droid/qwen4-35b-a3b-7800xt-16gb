@@ -2,6 +2,9 @@
 __pycache__/
 *.pyc
 
+# Bench server logs (raw JSON results are committed)
+bench/results/*.log
+
 # Local model paths / large files
 models/
 *.gguf

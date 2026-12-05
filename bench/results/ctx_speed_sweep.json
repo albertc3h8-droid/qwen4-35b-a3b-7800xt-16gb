@@ -1,0 +1,144 @@
+[
+  {
+    "ctx": 16384,
+    "ncmoe": 20,
+    "ok": true,
+    "prompt_tokens": 5892,
+    "prefill_tok_s": 187.59,
+    "decode_tok_s": 17.23
+  },
+  {
+    "ctx": 16384,
+    "ncmoe": 22,
+    "ok": true,
+    "prompt_tokens": 5892,
+    "prefill_tok_s": 184.72,
+    "decode_tok_s": 20.28
+  },
+  {
+    "ctx": 16384,
+    "ncmoe": 24,
+    "ok": true,
+    "prompt_tokens": 5892,
+    "prefill_tok_s": 1202.85,
+    "decode_tok_s": 34.69
+  },
+  {
+    "ctx": 16384,
+    "ncmoe": 25,
+    "ok": true,
+    "prompt_tokens": 5892,
+    "prefill_tok_s": 1284.99,
+    "decode_tok_s": 34.06
+  },
+  {
+    "ctx": 16384,
+    "ncmoe": 26,
+    "ok": true,
+    "prompt_tokens": 5892,
+    "prefill_tok_s": 1266.87,
+    "decode_tok_s": 33.41
+  },
+  {
+    "ctx": 16384,
+    "ncmoe": 27,
+    "ok": true,
+    "prompt_tokens": 5892,
+    "prefill_tok_s": 1237.58,
+    "decode_tok_s": 32.42
+  },
+  {
+    "ctx": 32768,
+    "ncmoe": 22,
+    "ok": true,
+    "prompt_tokens": 11772,
+    "prefill_tok_s": 162.35,
+    "decode_tok_s": 16.84
+  },
+  {
+    "ctx": 32768,
+    "ncmoe": 24,
+    "ok": true,
+    "prompt_tokens": 11772,
+    "prefill_tok_s": 151.19,
+    "decode_tok_s": 21.01
+  },
+  {
+    "ctx": 32768,
+    "ncmoe": 25,
+    "ok": true,
+    "prompt_tokens": 11772,
+    "prefill_tok_s": 868.33,
+    "decode_tok_s": 33.23
+  },
+  {
+    "ctx": 32768,
+    "ncmoe": 26,
+    "ok": true,
+    "prompt_tokens": 11772,
+    "prefill_tok_s": 1228.1,
+    "decode_tok_s": 29.93
+  },
+  {
+    "ctx": 32768,
+    "ncmoe": 27,
+    "ok": true,
+    "prompt_tokens": 11772,
+    "prefill_tok_s": 1208.8,
+    "decode_tok_s": 30.81
+  },
+  {
+    "ctx": 32768,
+    "ncmoe": 28,
+    "ok": true,
+    "prompt_tokens": 11772,
+    "prefill_tok_s": 1182.68,
+    "decode_tok_s": 29.71
+  },
+  {
+    "ctx": 65536,
+    "ncmoe": 28,
+    "ok": false,
+    "error": "HTTP 500"
+  },
+  {
+    "ctx": 65536,
+    "ncmoe": 29,
+    "ok": true,
+    "prompt_tokens": 23532,
+    "prefill_tok_s": 1064.51,
+    "decode_tok_s": 28.48
+  },
+  {
+    "ctx": 65536,
+    "ncmoe": 30,
+    "ok": true,
+    "prompt_tokens": 23532,
+    "prefill_tok_s": 1011.17,
+    "decode_tok_s": 26.89
+  },
+  {
+    "ctx": 65536,
+    "ncmoe": 31,
+    "ok": true,
+    "prompt_tokens": 23532,
+    "prefill_tok_s": 965.36,
+    "decode_tok_s": 25.32
+  },
+  {
+    "ctx": 32768,
+    "ncmoe": 25,
+    "ok": true,
+    "prompt_tokens": 11772,
+    "prefill_tok_s": 859.07,
+    "decode_tok_s": 32.6
+  },
+  {
+    "ctx": 32768,
+    "ncmoe": 26,
+    "ok": true,
+    "prompt_tokens": 11772,
+    "prefill_tok_s": 1235.85,
+    "decode_tok_s": 32.05
+  }
+]

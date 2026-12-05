@@ -24,7 +24,11 @@
 | Q4_K_XL，默认 mmap | 8K | **12.4 tok/s** | llama.cpp 会警告 mmap + 张量 override |
 | Q4_K_XL，`-lm none`，`-ncmoe 24` | 8K | **37.4 tok/s** | 3 倍 |
 | Q4_K_XL，`-lm none`，`-ncmoe 26`，`-ub 1024` | 32K | **36.0 tok/s**（短问答），14K token 时 29.7 | 14K token prefill 981 tok/s |
+| Q4_K_XL，`-lm none`，`-ncmoe 24`，16K 填满 | 16K | **34.7 tok/s** | 16K 的最快点 |
+| Q4_K_XL，`-lm none`，`-ncmoe 29`，64K 填满 | 64K | **28.5 tok/s** | 64K 的最快点 |
 | Q3_K_XL，`-lm none`，`-ncmoe 18` | 8K | **47–52 tok/s** | 最快可用配置 |
+
+每个上下文长度都有自己的 `-ncmoe` 最优点，见第三节。
 
 最关键的一个参数是 **`-lm none`**：默认 mmap 加 `-ot per_layer_token_embd=CPU` 时，10.7 GiB 的 engram 表会在文件页缓存里反复进出，decode 直接掉到硬件能力的 1/3。
 
@@ -50,6 +54,8 @@ W llama_model_loader: tensor overrides to CPU are used with mmap enabled - consi
 | `-lm none` | 37.4 tok/s |
 
 Q3_K_XL 同理，只是基线更高（38 → 47–52 tok/s）。
+
+![加载方式对比](charts/fig1_load_mode.png)
 
 `-lm none` 后 CPU 侧张量直接读进内存。本机内存占用：Q4 在 `-ncmoe 24` 约 23 GB，Q3 在 `-ncmoe 18` 约 19 GB，32GB 都装得下。
 
@@ -83,6 +89,8 @@ Q3_K_XL 同理，只是基线更高（38 → 47–52 tok/s）。
 
 甜点在“刚好不溢出”的溢出一侧上方 1 层：多放一层就掉 40–60%。
 
+![ncmoe 扫参](charts/fig2_ncmoe_sweep.png)
+
 ### “溢出”长什么样
 
 用 `\GPU Process Memory(*)\Dedicated Usage` / `Shared Usage` 按 `llama-server` 的 PID 采样：
@@ -95,7 +103,7 @@ Q3_K_XL 同理，只是基线更高（38 → 47–52 tok/s）。
 
 注意最后一行：**共享显存 11.8 GB 仍然很快**，因为那是 engram 表（每 token 只查一次）。真正致命的是**每 token 都要随机读的专家权重**被挤进共享内存。所以单看“共享显存占用”没有意义，要结合张量类型，或者干脆边扫 `-ncmoe` 边测 tok/s。
 
-## 三、32K 上下文要降低 `-ncmoe`
+## 三、上下文越长，`-ncmoe` 最优点越靠上——每个挡位都要重扫
 
 `-c 32768 -ncmoe 24` 直接加载失败：
 
@@ -104,14 +112,27 @@ ggml_vulkan: Failed to allocate pinned memory
 ggml_vulkan: vk::Device::allocateMemory: ErrorOutOfDeviceMemory
 ```
 
-`-ncmoe 26` 可以装下，代价约 8% decode：
+所以 8K 的最优点 `-ncmoe 24` 不能直接搬到长上下文。这里有两个坑：
 
-| 上下文 | 配置 | decode | prefill |
-|---|---|---|---|
-| 8K | ncmoe 24 | 37.4 | 581（4.3K token） |
-| 32K | ncmoe 26 | 36.0（短）/ 29.7（14K token） | 742（4.3K）/ 981（14K） |
+1. **“能装下的最小 `-ncmoe`”不是最快的。** 那一点上专家权重溢进共享系统内存，decode 会掉到 11–22 tok/s。必须扫一段窗口取最快点。
+2. 每个上下文长度都要单独扫，每翻一倍甜点通常上移 1–5 层。
 
-KV 本身很省：Qwen4 只有 40 层中的 10 层存 KV（QSA，1024 token 稀疏窗口），其余 30 层是 Gated DeltaNet 的固定状态。8K 时 KV 约 160 MiB + 40 MiB indexer；32K 约 0.66 GB。
+实测条件：prompt 填到各上下文约 50%，生成 128 token，`-b 2048 -ub 1024`。
+
+| 上下文 | 最快 `-ncmoe` | decode | prefill | 备注 |
+|---|---|---|---|---|
+| 8K | 24 | 37.4 | 581（4.3K） | 基线 |
+| 16K | 24 | **34.7** | 1203（8.2K） | `20→17.2`、`22→20.3`（溢出）、`27→32.4` |
+| 32K | 25 | **32.6** | 860（16.5K） | `24→21.0`（溢出）、`26→32.1`、`28→29.7` |
+| 64K | 29 | **28.5** | 1065（32.9K） | `28` OOM、`30→26.9`、`31→25.3` |
+| 128K | — | — | — | 装不下：`30` 在 12K token OOM，`32` 在 25K token OOM |
+
+![decode 随上下文与 ncmoe 变化](charts/fig4_ctx_vs_ncmoe.png)
+
+原始输出：`bench/results/ctx_sweep.json`、`ctx_speed_sweep.json`、`ctx_grid.json`；
+脚本：`bench/bench_ctx_len.py`、`bench/bench_ctx_speed.py`、`bench/bench_ctx_grid.py`。
+
+KV 本身很省：Qwen4 只有 40 层中的 10 层存 KV（QSA，1024 token 稀疏窗口），其余 30 层是 Gated DeltaNet 的固定状态。8K 时 KV 约 160 MiB + 40 MiB indexer；32K 约 0.66 GB；64K 约 1.3 GB。**长上下文的显存是被专家层和计算缓冲吃掉的，不是 KV。**
 
 ## 四、prefill：`-b 2048 -ub 1024`
 

@@ -24,7 +24,11 @@ All numbers below are measured by the author on this exact machine (2026-12-04).
 | Q4_K_XL, default mmap | 8K | **12.4 tok/s** | llama.cpp warns about mmap + tensor override |
 | Q4_K_XL, `-lm none`, `-ncmoe 24` | 8K | **37.4 tok/s** | 3x faster |
 | Q4_K_XL, `-lm none`, `-ncmoe 26`, `-ub 1024` | 32K | **36.0 tok/s** (short), 29.7 @14K tokens | prefill 981 tok/s @14K |
+| Q4_K_XL, `-lm none`, `-ncmoe 24`, 16K filled | 16K | **34.7 tok/s** | fastest point at 16K |
+| Q4_K_XL, `-lm none`, `-ncmoe 29`, 64K filled | 64K | **28.5 tok/s** | fastest point at 64K |
 | Q3_K_XL, `-lm none`, `-ncmoe 18` | 8K | **47–52 tok/s** | fastest usable config |
+
+Every context size has its own sweet spot for `-ncmoe`; see section 3.
 
 The single biggest win is **`-lm none`**: with the default mmap plus `-ot per_layer_token_embd=CPU`, the 10.7 GiB engram table keeps churning through the file page cache, and decode collapses to ~1/3 of what the hardware can do.
 
@@ -48,6 +52,8 @@ Measured, same machine, 8K context, 400-token decode:
 |---|---|
 | mmap (default) | 12.4 tok/s |
 | `-lm none` | 37.4 tok/s |
+
+![Load mode comparison](charts/fig1_load_mode.png)
 
 Q3_K_XL behaves the same, just from a higher baseline (38 → 47–52 tok/s).
 
@@ -83,6 +89,8 @@ On a 16 GB card with a desktop compositor running, usable VRAM is ≈ 13.5 GB (D
 
 The sweet spot is *just past* the point where the GPU stops spilling: one layer too many and decode drops 40–60%.
 
+![ncmoe sweep](charts/fig2_ncmoe_sweep.png)
+
 ### What "spilling" actually looks like
 
 Sampled with `\GPU Process Memory(*)\Dedicated Usage` / `Shared Usage` filtered to the `llama-server` PID:
@@ -95,7 +103,7 @@ Sampled with `\GPU Process Memory(*)\Dedicated Usage` / `Shared Usage` filtered 
 
 Note the last row: **11.8 GB in shared memory and still fast**, because that shared allocation is the engram table (looked up once per token). What kills performance is *random per-token reads of expert weights* landing in shared memory. So "shared memory usage" alone is not a useful warning sign — sample it per tensor role, or just measure tok/s while sweeping `-ncmoe`.
 
-## 3. 32K context needs a lower `-ncmoe`
+## 3. Context length moves the sweet spot — resweep `-ncmoe` per context
 
 At `-c 32768` with `-ncmoe 24` the model fails to load:
 
@@ -104,14 +112,28 @@ ggml_vulkan: Failed to allocate pinned memory
 ggml_vulkan: vk::Device::allocateMemory: ErrorOutOfDeviceMemory
 ```
 
-`-ncmoe 26` loads fine and costs ~8% decode:
+So the 8K optimum (`-ncmoe 24`) does not transfer to longer contexts. Two traps here:
 
-| Context | Config | Decode | Prefill |
-|---|---|---|---|
-| 8K | ncmoe 24 | 37.4 | 581 (4.3K tokens) |
-| 32K | ncmoe 26 | 36.0 (short) / 29.7 (14K tokens) | 742 (4.3K) / 981 (14K) |
+1. **The smallest `-ncmoe` that merely loads is not the fastest.** At that point expert weights spill into shared system memory and decode collapses to 11–22 tok/s. Always sweep a window and take the fastest point.
+2. Each context size needs its own sweep; the sweet spot moves up by 1–5 layers per doubling.
 
-KV is tiny here: Qwen4 stores KV only on 10 of 40 layers (QSA, 1024-token sparse window); the other 30 are Gated DeltaNet with a fixed state. KV at 8K ≈ 160 MiB + 40 MiB indexer; 32K ≈ 0.66 GB.
+Measured with a prompt filled to ~50% of each context, 128 generated tokens, `-b 2048 -ub 1024`:
+
+| Context | Fastest `-ncmoe` | Decode | Prefill | Notes |
+|---|---|---|---|---|
+| 8K | 24 | 37.4 | 581 @4.3K | baseline |
+| 16K | 24 | **34.7** | 1203 @8.2K | `-ncmoe 20→17.2`, `22→20.3` (spilling), `27→32.4` |
+| 32K | 25 | **32.6** | 860 @16.5K | `24→21.0` (spilling), `26→32.1`, `28→29.7` |
+| 64K | 29 | **28.5** | 1065 @32.9K | `28` OOM, `30→26.9`, `31→25.3` |
+| 128K | — | — | — | does not fit: `30` OOM at 12K tokens, `32` OOM at 25K tokens |
+
+![decode vs context and ncmoe](charts/fig4_ctx_vs_ncmoe.png)
+
+Raw output for the fixed-per-context runs and the grid: `bench/results/ctx_sweep.json`,
+`bench/results/ctx_speed_sweep.json`, `bench/results/ctx_grid.json`;
+scripts: `bench/bench_ctx_len.py`, `bench/bench_ctx_speed.py`, `bench/bench_ctx_grid.py`.
+
+KV is tiny here: Qwen4 stores KV only on 10 of 40 layers (QSA, 1024-token sparse window); the other 30 are Gated DeltaNet with a fixed state. KV at 8K ≈ 160 MiB + 40 MiB indexer; 32K ≈ 0.66 GB; 64K ≈ 1.3 GB. **Long context costs VRAM through expert layers and compute buffers, not KV.**
 
 ## 4. Prefill: `-b 2048 -ub 1024`
 

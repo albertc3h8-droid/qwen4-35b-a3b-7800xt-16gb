@@ -1,0 +1,74 @@
+[
+  {
+    "ctx": 16384,
+    "ncmoe": 26,
+    "ok": true,
+    "free_gb_before": 19.4,
+    "free_gb_loaded": 6.3,
+    "prompt_tokens": 8238,
+    "prefill_tok_s": 855.24,
+    "decode_tok_s": 29.54,
+    "generated_tokens": 128,
+    "wall_s": 14.0
+  },
+  {
+    "ctx": 32768,
+    "ncmoe": 26,
+    "ok": true,
+    "free_gb_before": 20.1,
+    "free_gb_loaded": 5.7,
+    "prompt_tokens": 16463,
+    "prefill_tok_s": 1010.32,
+    "decode_tok_s": 30.08,
+    "generated_tokens": 128,
+    "wall_s": 20.5
+  },
+  {
+    "ctx": 65536,
+    "ncmoe": 26,
+    "ok": false,
+    "error": "HTTP 500",
+    "body": "{\"error\":{\"code\":500,\"message\":\"Compute error.\",\"type\":\"server_error\"}}",
+    "free_gb_before": 19.9,
+    "log_tail": "045 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  14336, progress = 0.44, t =  38.90 s / 368.51 tokens per second\nggml_vulkan: Device memory allocation of size 1073741824 failed.\nggml_vulkan: vk::Device::allocateMemory: ErrorOutOfDeviceMemory\n1.04.333.153 E ggml_gallocr_reserve_n_impl: failed to allocate Vulkan0 buffer of size 1465688080\n1.04.333.158 E ggml_backend_sched_alloc_splits: failed to reserve graph buffers\n1.04.333.159 E process_ubatch: failed to allocate graph\n1.04.333.164 W decode: removing memory module entries for seq_id = 0, pos = [15360, +inf)\n1.04.333.206 E srv        decode: Compute error. off = 0, n_batch = 2048, ret = -2\n1.04.333.207 E srv    send_error: task id = 0, error: Compute error.\n1.04.333.508 I slot      release: id  0 | task 0 | stop processing: n_tokens = 16384, truncated = 0\n1.04.333.848 W srv          stop: cancel task, id_task = 0\n"
+  },
+  {
+    "ctx": 65536,
+    "ncmoe": 28,
+    "ok": false,
+    "error": "HTTP 500",
+    "body": "{\"error\":{\"code\":500,\"message\":\"Compute error.\",\"type\":\"server_error\"}}",
+    "free_gb_before": 20.1,
+    "log_tail": "21 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  14336, progress = 0.44, t =  11.90 s / 1204.52 tokens per second\nggml_vulkan: Device memory allocation of size 1073741824 failed.\nggml_vulkan: vk::Device::allocateMemory: ErrorOutOfDeviceMemory\n0.32.612.897 E ggml_gallocr_reserve_n_impl: failed to allocate Vulkan0 buffer of size 1465688080\n0.32.612.902 E ggml_backend_sched_alloc_splits: failed to reserve graph buffers\n0.32.612.903 E process_ubatch: failed to allocate graph\n0.32.612.908 W decode: removing memory module entries for seq_id = 0, pos = [15360, +inf)\n0.32.612.944 E srv        decode: Compute error. off = 0, n_batch = 2048, ret = -2\n0.32.612.947 E srv    send_error: task id = 0, error: Compute error.\n0.32.613.485 I slot      release: id  0 | task 0 | stop processing: n_tokens = 16384, truncated = 0\n0.32.613.791 W srv          stop: cancel task, id_task = 0\n"
+  },
+  {
+    "ctx": 65536,
+    "ncmoe": 30,
+    "ok": true,
+    "free_gb_before": 20.2,
+    "free_gb_loaded": 5.9,
+    "prompt_tokens": 32948,
+    "prefill_tok_s": 540.52,
+    "decode_tok_s": 24.42,
+    "generated_tokens": 128,
+    "wall_s": 66.2
+  },
+  {
+    "ctx": 131072,
+    "ncmoe": 30,
+    "ok": false,
+    "error": "HTTP 500",
+    "body": "{\"error\":{\"code\":500,\"message\":\"Compute error.\",\"type\":\"server_error\"}}",
+    "free_gb_before": 21.0,
+    "log_tail": "507 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  12288, progress = 0.19, t =  11.50 s / 1068.23 tokens per second\nggml_vulkan: Device memory allocation of size 939524096 failed.\nggml_vulkan: vk::Device::allocateMemory: ErrorOutOfDeviceMemory\n0.32.743.587 E ggml_gallocr_reserve_n_impl: failed to allocate Vulkan0 buffer of size 1331388432\n0.32.743.593 E ggml_backend_sched_alloc_splits: failed to reserve graph buffers\n0.32.743.595 E process_ubatch: failed to allocate graph\n0.32.743.599 W decode: removing memory module entries for seq_id = 0, pos = [13312, +inf)\n0.32.743.639 E srv        decode: Compute error. off = 0, n_batch = 2048, ret = -2\n0.32.743.640 E srv    send_error: task id = 0, error: Compute error.\n0.32.743.926 I slot      release: id  0 | task 0 | stop processing: n_tokens = 14336, truncated = 0\n0.32.744.258 W srv          stop: cancel task, id_task = 0\n"
+  },
+  {
+    "ctx": 131072,
+    "ncmoe": 32,
+    "ok": false,
+    "error": "HTTP 500",
+    "body": "{\"error\":{\"code\":500,\"message\":\"decode() failed: vk::Device::allocateMemory: ErrorOutOfDeviceMemory\",\"type\":\"server_error\"}}",
+    "free_gb_before": 20.9,
+    "log_tail": " | prompt processing, n_tokens =  20480, progress = 0.31, t =  20.65 s / 991.92 tokens per second\n0.42.252.213 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  22528, progress = 0.34, t =  23.15 s / 973.10 tokens per second\n0.44.814.299 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =  24576, progress = 0.37, t =  25.71 s / 955.79 tokens per second\nggml_vulkan: Device memory allocation of size 55574528 failed.\nggml_vulkan: vk::Device::allocateMemory: ErrorOutOfDeviceMemory\n0.45.120.509 E srv  update_slots: decode() failed: vk::Device::allocateMemory: ErrorOutOfDeviceMemory\n0.45.120.517 E srv    send_error: task id = 0, error: decode() failed: vk::Device::allocateMemory: ErrorOutOfDeviceMemory\n0.45.121.071 I slot      release: id  0 | task 0 | stop processing: n_tokens = 26624, truncated = 0\n0.45.121.663 W srv          stop: cancel task, id_task = 0\n"
+  }
+]

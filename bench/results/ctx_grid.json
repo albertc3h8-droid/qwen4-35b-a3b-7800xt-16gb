@@ -1,0 +1,126 @@
+[
+  {
+    "ctx": 16384,
+    "ncmoe": 24,
+    "ok": true,
+    "prompt_tokens": 5892,
+    "prefill_tok_s": 780.17,
+    "decode_tok_s": 32.81
+  },
+  {
+    "ctx": 16384,
+    "ncmoe": 26,
+    "ok": true,
+    "prompt_tokens": 5892,
+    "prefill_tok_s": 1233.66,
+    "decode_tok_s": 32.14
+  },
+  {
+    "ctx": 16384,
+    "ncmoe": 28,
+    "ok": true,
+    "prompt_tokens": 5892,
+    "prefill_tok_s": 1183.21,
+    "decode_tok_s": 30.24
+  },
+  {
+    "ctx": 16384,
+    "ncmoe": 30,
+    "ok": true,
+    "prompt_tokens": 5892,
+    "prefill_tok_s": 1076.12,
+    "decode_tok_s": 28.09
+  },
+  {
+    "ctx": 16384,
+    "ncmoe": 32,
+    "ok": true,
+    "prompt_tokens": 5892,
+    "prefill_tok_s": 443.18,
+    "decode_tok_s": 26.86
+  },
+  {
+    "ctx": 32768,
+    "ncmoe": 24,
+    "ok": true,
+    "prompt_tokens": 11772,
+    "prefill_tok_s": 149.25,
+    "decode_tok_s": 20.63
+  },
+  {
+    "ctx": 32768,
+    "ncmoe": 26,
+    "ok": true,
+    "prompt_tokens": 11772,
+    "prefill_tok_s": 1254.97,
+    "decode_tok_s": 32.82
+  },
+  {
+    "ctx": 32768,
+    "ncmoe": 28,
+    "ok": false,
+    "error": "HTTP 500"
+  },
+  {
+    "ctx": 32768,
+    "ncmoe": 30,
+    "ok": true,
+    "prompt_tokens": 11772,
+    "prefill_tok_s": 1075.8,
+    "decode_tok_s": 27.62
+  },
+  {
+    "ctx": 32768,
+    "ncmoe": 32,
+    "ok": true,
+    "prompt_tokens": 11772,
+    "prefill_tok_s": 606.23,
+    "decode_tok_s": 25.66
+  },
+  {
+    "ctx": 65536,
+    "ncmoe": 24,
+    "ok": false,
+    "error": "HTTP 500"
+  },
+  {
+    "ctx": 65536,
+    "ncmoe": 26,
+    "ok": false,
+    "error": "HTTP 500"
+  },
+  {
+    "ctx": 65536,
+    "ncmoe": 28,
+    "ok": false,
+    "error": "HTTP 500"
+  },
+  {
+    "ctx": 65536,
+    "ncmoe": 30,
+    "ok": true,
+    "prompt_tokens": 23532,
+    "prefill_tok_s": 1033.42,
+    "decode_tok_s": 28.26
+  },
+  {
+    "ctx": 65536,
+    "ncmoe": 32,
+    "ok": true,
+    "prompt_tokens": 23532,
+    "prefill_tok_s": 965.81,
+    "decode_tok_s": 26.41
+  },
+  {
+    "ctx": 131072,
+    "ncmoe": 24,
+    "ok": false,
+    "error": "no health"
+  },
+  {
+    "ctx": 131072,
+    "ncmoe": 26,
+    "ok": false,
+    "error": "no health"
+  }
+]
